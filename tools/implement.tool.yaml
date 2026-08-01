@@ -1,0 +1,92 @@
+tool_id: implement
+display_name: "Implement Feature"
+description: >
+  Implement a new feature or change following the full five-phase Buffy
+  orchestration workflow: parallel context gathering, planning with optional
+  deep analysis, editor execution, parallel review and validation, concise summary.
+version: "2.0.0"
+
+input_schema:
+  type: object
+  required: [task]
+  properties:
+    task:
+      type: string
+      description: "The feature or change to implement. Be specific."
+    confirm_destructive:
+      type: boolean
+      default: false
+      description: "Pass true to allow destructive terminal commands if required."
+
+workflow:
+  - id: phase-1-gather
+    name: "Phase 1: Context Gathering"
+    parallel: true
+    steps:
+      - id: pick-feature-files
+        agent: file-picker
+        task: "Find all files directly related to: {{ input.task }}"
+      - id: pick-test-files
+        agent: file-picker
+        task: "Find all test files related to: {{ input.task }}"
+      - id: search-patterns
+        agent: code-searcher
+        task: "Find existing patterns, helpers, and imports related to: {{ input.task }}"
+
+  - id: phase-2-plan
+    name: "Phase 2: Planning"
+    parallel: false
+    depends_on: [phase-1-gather]
+    steps:
+      - id: create-plan
+        action: create_todo_list
+        template: |
+          ## Implementation Plan: {{ input.task }}
+          - [ ] Step 1: ...
+          - [ ] Step 2: ...
+          - [ ] Step 3: ...
+          - [ ] Review changes
+          - [ ] Run tests and typecheck
+      - id: deep-analysis
+        agent: thinker
+        condition: "task_complexity == high OR ambiguity_detected == true"
+        task: "Analyse the best approach for: {{ input.task }}"
+
+  - id: phase-3-implement
+    name: "Phase 3: Implementation"
+    parallel: false
+    depends_on: [phase-2-plan]
+    steps:
+      - id: edit
+        agent: editor
+        task: "Implement the following based on the gathered context and plan: {{ input.task }}"
+        flags:
+          confirm_destructive: "{{ input.confirm_destructive }}"
+
+  - id: phase-4-validate
+    name: "Phase 4: Validation"
+    parallel: true
+    depends_on: [phase-3-implement]
+    steps:
+      - id: review
+        agent: code-reviewer
+        task: "Review all changes made during implementation of: {{ input.task }}"
+      - id: typecheck
+        agent: commander
+        task: "Run typecheck command for this project (tsc, mypy, or equivalent)"
+        condition: "typecheck_available == true"
+      - id: test
+        agent: commander
+        task: "Run tests related to the changed files"
+        condition: "tests_available == true"
+
+  - id: phase-5-summary
+    name: "Phase 5: Summary"
+    parallel: false
+    depends_on: [phase-4-validate]
+    steps:
+      - id: summarise
+        action: summarise
+        constraints:
+          max_bullets: 3
+          include: [changes_made, issues_found_and_fixed, suggested_followups]
