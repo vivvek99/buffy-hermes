@@ -1,0 +1,18 @@
+{
+  "agent_timeouts": {
+    "thinker": 120,
+    "commander": 60,
+    "editor": 60,
+    "file-picker": 30,
+    "code-searcher": 30,
+    "code-reviewer": 45
+  },
+  "auto_review": true,
+  "parallel_gather": true,
+  "diff_preview": true,
+  "destructive_guard": true,
+  "context_prune_threshold": 0.4,
+  "max_file_picker_results": 15,
+  "summary_max_bullets": 3,
+  "retry_on_agent_timeout": 1
+}

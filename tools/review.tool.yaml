@@ -1,0 +1,49 @@
+tool_id: review
+display_name: "Review Code"
+description: >
+  Review code changes in a target path for correctness, security,
+  performance, quality, and maintainability. Returns severity-tagged findings.
+version: "2.0.0"
+
+input_schema:
+  type: object
+  required: [target]
+  properties:
+    target:
+      type: string
+      description: "File path or directory to review."
+    focus:
+      type: string
+      description: "Optional: specific concern to focus on (e.g. 'security', 'performance')."
+
+workflow:
+  - id: gather-context
+    name: "Gather File Context"
+    parallel: true
+    steps:
+      - id: find-changed-files
+        agent: file-picker
+        task: "Find all relevant files in: {{ input.target }}"
+      - id: find-related-tests
+        agent: file-picker
+        task: "Find test files related to: {{ input.target }}"
+
+  - id: review
+    name: "Run Code Review"
+    parallel: false
+    depends_on: [gather-context]
+    steps:
+      - id: full-review
+        agent: code-reviewer
+        task: "Review all files in {{ input.target }}. Focus: {{ input.focus | default('all categories') }}. Apply full security surface analysis."
+
+  - id: summary
+    name: "Summary"
+    parallel: false
+    depends_on: [review]
+    steps:
+      - id: summarise
+        action: summarise
+        constraints:
+          max_bullets: 5
+          include: [critical_findings, high_findings, overall_assessment]

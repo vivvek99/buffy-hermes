@@ -1,0 +1,74 @@
+tool_id: refactor
+display_name: "Refactor Code"
+description: >
+  Refactor existing code following project conventions, with deep analysis
+  for complex structural changes, full editor execution, and parallel
+  review and validation.
+version: "2.0.0"
+
+input_schema:
+  type: object
+  required: [task]
+  properties:
+    task:
+      type: string
+      description: "The refactoring to perform. Be specific about what to extract, rename, or restructure."
+
+workflow:
+  - id: gather-context
+    name: "Phase 1: Context Gathering"
+    parallel: true
+    steps:
+      - id: find-target-files
+        agent: file-picker
+        task: "Find all files involved in this refactor: {{ input.task }}"
+      - id: find-dependents
+        agent: code-searcher
+        task: "Find all callers, importers, and dependents of the code being refactored: {{ input.task }}"
+      - id: find-test-files
+        agent: file-picker
+        task: "Find test files covering the code being refactored: {{ input.task }}"
+
+  - id: analyse
+    name: "Phase 2: Deep Analysis"
+    parallel: false
+    depends_on: [gather-context]
+    steps:
+      - id: thinker-analysis
+        agent: thinker
+        task: "Analyse the safest and cleanest approach to this refactor. Consider all dependents and backwards compatibility: {{ input.task }}"
+
+  - id: implement
+    name: "Phase 3: Implementation"
+    parallel: false
+    depends_on: [analyse]
+    steps:
+      - id: edit
+        agent: editor
+        task: "Execute the refactor based on the analysis: {{ input.task }}"
+
+  - id: validate
+    name: "Phase 4: Validation"
+    parallel: true
+    depends_on: [implement]
+    steps:
+      - id: review
+        agent: code-reviewer
+        task: "Review the refactored code for correctness, broken contracts, and security"
+      - id: typecheck
+        agent: commander
+        task: "Run typecheck to verify no type errors were introduced"
+      - id: test
+        agent: commander
+        task: "Run the full test suite to verify nothing regressed"
+
+  - id: summary
+    name: "Phase 5: Summary"
+    parallel: false
+    depends_on: [validate]
+    steps:
+      - id: summarise
+        action: summarise
+        constraints:
+          max_bullets: 3
+          include: [refactor_scope, issues_found, suggested_followups]

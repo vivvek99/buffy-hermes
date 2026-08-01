@@ -1,0 +1,79 @@
+schema_version: "1.0"
+
+plugin_id: buffy-orchestrator
+
+display_name: "Buffy the Orchestrator"
+
+version: "2.0.0"
+
+description: >
+  Hermes-native multi-agent orchestrator for complex coding tasks.
+  Coordinates six specialised sub-agents for file discovery, code search,
+  deep architectural thinking, precise editing, security-aware code review,
+  and safe terminal execution. Ported and enhanced from Codebuff's base2
+  pattern originally implemented by Xopper/buffy-plugin for Claude Code.
+
+author: vivvek99
+
+license: MIT
+
+homepage: https://github.com/vivvek99/buffy-hermes
+repository: https://github.com/vivvek99/buffy-hermes
+
+keywords:
+  - orchestrator
+  - multi-agent
+  - codebuff
+  - coding-assistant
+  - automation
+  - hermes
+  - agent-orchestration
+  - parallel-execution
+
+capabilities:
+  - multi-agent
+  - parallel-spawn
+  - tool-use
+  - shell-exec
+  - context-fork
+
+agents:
+  - id: file-picker
+    source: agents/file-picker.md
+  - id: code-searcher
+    source: agents/code-searcher.md
+  - id: thinker
+    source: agents/thinker.md
+  - id: editor
+    source: agents/editor.md
+  - id: code-reviewer
+    source: agents/code-reviewer.md
+  - id: commander
+    source: agents/commander.md
+
+tools:
+  - id: implement
+    source: tools/implement.tool.yaml
+  - id: review
+    source: tools/review.tool.yaml
+  - id: refactor
+    source: tools/refactor.tool.yaml
+
+skills:
+  - id: buffy-orchestrator
+    source: skills/buffy-orchestrator/ORCHESTRATOR.md
+
+on_install:
+  message: |
+    ✅ Buffy the Orchestrator v2.0.0 installed for Hermes.
+    Quick start:
+      hermes run implement "add rate limiting to all API endpoints"
+      hermes run review src/auth/
+      hermes run refactor "extract authentication logic into separate module"
+    Direct agent invocation:
+      hermes invoke file-picker "find files related to user authentication"
+      hermes invoke thinker "analyse trade-offs of Redis vs in-memory caching"
+      hermes invoke editor "implement the rate limiting middleware"
+      hermes invoke code-reviewer "review changes in src/middleware/"
+      hermes invoke commander "npm test"
+    Docs: https://github.com/vivvek99/buffy-hermes
